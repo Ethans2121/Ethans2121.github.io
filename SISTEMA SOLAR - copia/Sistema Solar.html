@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Aprendamos del Espacio</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background-image: url('fondo.png');
+        background-size: cover;
+        background-position: center;
+        margin: 0;
+        padding: 20px;
+        color: white;
+    }
+
+    h1 {
+        font-size: 40px;
+        margin-bottom: 20px;
+        text-shadow: 2px 2px 5px black;
+    }
+
+    .botones {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+    }
+
+    button {
+        background: #ffcc00;
+        color: black;
+        padding: 15px 25px;
+        border: none;
+        border-radius: 15px;
+        font-size: 22px;
+        cursor: pointer;
+        font-weight: bold;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+        transition: transform 0.2s;
+    }
+
+    button:hover {
+        transform: scale(1.1);
+    }
+
+    /* Modales */
+    #modalVideo, #modalQuiz {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.8);
+        justify-content: center;
+        align-items: center;
+    }
+
+    .contenido {
+        background: white;
+        color: black;
+        padding: 20px;
+        border-radius: 15px;
+        text-align: center;
+        width: 85%;
+        max-width: 450px;
+        animation: aparecer 0.4s ease;
+    }
+
+    @keyframes aparecer {
+        from { transform: scale(0.5); }
+        to { transform: scale(1); }
+    }
+
+    .cerrar {
+        background: red;
+        color: white;
+        margin-top: 10px;
+        padding: 10px 20px;
+        font-size: 18px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+
+    .opcion {
+        background: #eee;
+        padding: 10px;
+        margin: 10px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .opcion:hover {
+        background: #ddd;
+        transform: scale(1.05);
+    }
+
+    .correcto {
+        animation: correctoAnim 0.6s ease;
+    }
+
+    @keyframes correctoAnim {
+        0% { background-color: #00ff00; }
+        100% { background-color: #eee; }
+    }
+
+    .incorrecto {
+        animation: incorrectoAnim 0.6s ease;
+    }
+
+    @keyframes incorrectoAnim {
+        0% { background-color: #ff3333; }
+        100% { background-color: #eee; }
+    }
+</style>
+</head>
+<body>
+
+<h1>🌌 Aprendamos del Espacio 🌟</h1>
+<p>Selecciona un tema</p>
+
+<div class="botones">
+    <button onclick="abrirTema('sol')">Sobre el Sol</button>
+    <button onclick="abrirTema('planetas')">Sobre los Planetas</button>
+    <button onclick="abrirTema('tierra')">Sobre la Tierra</button>
+    <button onclick="abrirTema('luna')">Sobre la Luna</button>
+    <button onclick="abrirTema('exploracion')">Sobre la Exploración Espacial</button>
+</div>
+
+<!-- Modal Video -->
+<div id="modalVideo">
+    <div class="contenido">
+        <h2 id="tituloVideo"></h2>
+
+        <video id="videoTema" controls width="350">
+        </video>
+
+        <button class="cerrar" onclick="cerrarVideo()">Cerrar</button>
+        <button onclick="abrirQuiz()">Ir a Preguntas</button>
+    </div>
+</div>
+
+<!-- Modal Quiz -->
+<div id="modalQuiz">
+    <div class="contenido">
+        <h2 id="preguntaTitulo"></h2>
+        <div id="opciones"></div>
+        <button class="cerrar" onclick="cerrarQuiz()">Cerrar</button>
+    </div>
+</div>
+
+<script>
+
+let temaActual = "";
+
+// ⭐ VIDEOS POR TEMA (AQUÍ PUEDES PONER TUS PROPIOS VIDEOS)
+let videos = {
+    sol: "sol.mp4",
+    planetas: "planetas.mp4",
+    tierra: "tierra.mp4",
+    luna: "luna.mp4",
+    exploracion: "videos/exploracion.mp4"
+};
+
+// ⭐ ABRIR TEMA + CAMBIAR VIDEO
+function abrirTema(tema){
+    temaActual = tema;
+
+    document.getElementById("tituloVideo").innerText = "Video sobre " + tema;
+
+    // Cambiar el video automáticamente
+    let videoElem = document.getElementById("videoTema");
+    videoElem.src = videos[tema];
+
+    document.getElementById("modalVideo").style.display = "flex";
+}
+
+function cerrarVideo(){
+    document.getElementById("modalVideo").style.display = "none";
+
+    // Detener el video
+    document.getElementById("videoTema").pause();
+    document.getElementById("videoTema").currentTime = 0;
+}
+
+let preguntas = {
+    sol: [
+        { p: "¿Qué es el Sol?", o:["Un planeta","Una estrella","Un satélite"], r:1 },
+        { p: "¿Qué nos da el Sol?", o:["Luz y calor","Nieve y hielo","Rocas"], r:0 },
+        { p: "¿De qué color vemos el Sol?", o:["Azul","Blanco-amarillo","Verde"], r:1 },
+        { p: "¿Quién gira alrededor de quién?", o:["El Sol gira de la Tierra","La Tierra gira del Sol","Ambos están quietos"], r:1 },
+        { p: "¿Qué pasaría sin el Sol?", o:["Mucha luz","No habría vida","Más calor"], r:1 },
+    ],
+
+    planetas: [
+        { p:"¿Cuántos planetas hay?", o:["5","8","10"], r:1 },
+        { p:"¿Planeta rojo?", o:["Marte","Júpiter","Venus"], r:0 },
+        { p:"Más cercano al Sol", o:["Mercurio","Tierra","Urano"], r:0 },
+        { p:"Planetas gaseosos", o:["Rocosos","Gigantes gaseosos","Enanos"], r:1 },
+        { p:"¿Dónde vivimos?", o:["Venus","Marte","Tierra"], r:2 },
+    ],
+
+    tierra: [
+        { p:"Nuestro planeta es...", o:["Saturno","Tierra","Urano"], r:1 },
+        { p:"¿Qué causa día y noche?", o:["Rotación","Luna","Lluvia"], r:0 },
+        { p:"¿Cuántas estaciones?", o:["2","4","6"], r:1 },
+        { p:"¿Qué causa estaciones?", o:["Se aleja","Traslación","Volcanes"], r:1 },
+        { p:"Forma desde el espacio", o:["Cuadrada","Redonda","Triangular"], r:1 },
+    ],
+
+    luna: [
+        { p:"¿Qué es la Luna?", o:["Planeta","Satélite","Estrella"], r:1 },
+        { p:"¿Produce luz?", o:["Sí","No","A veces"], r:1 },
+        { p:"Luna redonda", o:["Nueva","Cuarto creciente","Llena"], r:2 },
+        { p:"Movimiento alrededor Tierra", o:["Rotación","Traslación","Caída"], r:1 },
+        { p:"Cambios de forma", o:["Fases","Sombras","Estaciones"], r:0 },
+    ],
+
+    exploracion: [
+        { p:"Personas que viajan al espacio", o:["Pilotos","Astronautas","Bomberos"], r:1 },
+        { p:"Para despegar", o:["Aviones","Cohetes","Barcos"], r:1 },
+        { p:"¿Para qué sirven satélites?", o:["Decorar","Fotos y comunicación","Ruido"], r:1 },
+        { p:"Ver lejos", o:["Microscopio","Telescopio","Lupa"], r:1 },
+        { p:"Lugar de entrenamiento", o:["Escuela","Centro de astronautas","Gimnasio"], r:1 },
+    ]
+};
+
+let indexPregunta = 0;
+
+function abrirQuiz(){
+    indexPregunta = 0;
+    mostrarPregunta();
+    document.getElementById("modalQuiz").style.display = "flex";
+}
+
+function mostrarPregunta(){
+    let q = preguntas[temaActual][indexPregunta];
+    document.getElementById("preguntaTitulo").innerText = q.p;
+    let cont = document.getElementById("opciones");
+    cont.innerHTML = '';
+
+    q.o.forEach((op,i)=>{
+        let div = document.createElement("div");
+        div.className = "opcion";
+        div.innerText = op;
+        div.onclick = ()=> validar(i, q.r, div);
+        cont.appendChild(div);
+    });
+}
+
+function validar(i, correcta, div) {
+
+    if (i === correcta) {
+        div.classList.add("correcto");
+
+        document.querySelectorAll('#opciones .opcion')
+            .forEach(o => o.style.pointerEvents = 'none');
+
+        setTimeout(()=>{
+            indexPregunta++;
+            if(indexPregunta < preguntas[temaActual].length){
+                mostrarPregunta();
+            } else {
+                alert("¡Terminaste todas las preguntas!");
+                cerrarQuiz();
+            }
+        }, 700);
+
+    } else {
+        div.classList.add("incorrecto");
+        div.style.pointerEvents = "none";
+
+        if (div.animate) {
+            div.animate([
+                { transform: 'translateX(0px)' },
+                { transform: 'translateX(-8px)' },
+                { transform: 'translateX(8px)' },
+                { transform: 'translateX(0px)' }
+            ], { duration: 300 });
+        }
+
+        setTimeout(()=> div.classList.remove('incorrecto'), 600);
+    }
+}
+
+function cerrarQuiz(){
+    document.getElementById("modalQuiz").style.display = "none";
+}
+</script>
+
+</body>
+</html>
